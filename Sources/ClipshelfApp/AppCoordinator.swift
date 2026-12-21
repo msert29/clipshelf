@@ -163,13 +163,21 @@ public final class AppCoordinator: ObservableObject {
             }
             .store(in: &cancellables)
 
-        // Re-check Accessibility permission when toggled to start inline event tap
+        // Re-check Accessibility & Screen Recording permissions and forward updates to all surfaces
         permissions.$hasAccessibility
             .removeDuplicates()
             .sink { [weak self] granted in
+                self?.objectWillChange.send()
                 if granted {
                     self?.syncInlineShortcutService()
                 }
+            }
+            .store(in: &cancellables)
+
+        permissions.$hasScreenRecording
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                self?.objectWillChange.send()
             }
             .store(in: &cancellables)
     }

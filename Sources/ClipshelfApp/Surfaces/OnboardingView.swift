@@ -186,12 +186,26 @@ public struct OnboardingView: View {
                             .background(Capsule().fill(Color.accentColor))
                     }
                     .buttonStyle(.plain)
+
+                    Button(action: { permissions.refresh() }) {
+                        Label("Check Again", systemImage: "arrow.clockwise")
+                            .font(.system(size: 12.5, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .frame(height: 36)
+                            .background(Capsule().fill(theme.surfaceRaised))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
 
-            Text(permissions.hasAccessibility ? "You're all set." : "Status updates automatically once enabled.")
+            Text(permissions.hasAccessibility
+                 ? "You're all set."
+                 : "Updates automatically once enabled. If Clipshelf is already toggled on from an older build, remove it (−) and re-add /Applications/Clipshelf.app (+).")
                 .font(.system(size: 11.5))
                 .foregroundStyle(theme.textSecondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 460)
         }
     }
 
@@ -227,6 +241,18 @@ public struct OnboardingView: View {
                 }
                 .buttonStyle(.plain)
 
+                if !permissions.hasScreenRecording {
+                    Button(action: { permissions.relaunchApp() }) {
+                        Label("Relaunch to Apply", systemImage: "arrow.clockwise.circle")
+                            .font(.system(size: 12.5, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .frame(height: 34)
+                            .background(Capsule().fill(Color.accentColor.opacity(0.85)))
+                    }
+                    .buttonStyle(.plain)
+                }
+
                 Button(action: chooseScreenshotFolder) {
                     Label("Screenshot Folder", systemImage: "folder")
                         .font(.system(size: 12.5, weight: .semibold))
@@ -236,6 +262,14 @@ public struct OnboardingView: View {
                         .background(Capsule().fill(theme.surfaceRaised))
                 }
                 .buttonStyle(.plain)
+            }
+
+            if !permissions.hasScreenRecording {
+                Text("macOS requires relaunching Clipshelf after enabling Screen Recording before the granted status appears.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(theme.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 460)
             }
 
             Text("Watching: \(coordinator.settings.resolvedScreenshotFolder().path)")

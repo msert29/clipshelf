@@ -22,8 +22,14 @@ xcodebuild \
   build > "$BUILD_LOG" 2>&1
 
 SIGN_ID="-"
-if VALID_CERT=$(security find-identity -v -p codesigning | awk -F'"' '/Developer ID Application|Apple Development/ {print $2; exit}') && [[ -n "${VALID_CERT:-}" ]]; then
+if security find-identity -v -p codesigning | grep -q '"Clipshelf Local Dev"'; then
+  SIGN_ID="Clipshelf Local Dev"
+elif VALID_CERT=$(security find-identity -v -p codesigning | awk -F'"' '/Developer ID Application|Apple Development/ {print $2; exit}') && [[ -n "${VALID_CERT:-}" ]]; then
   SIGN_ID="$VALID_CERT"
+elif security find-identity -p codesigning | grep -q '"Clipshelf Local Dev"'; then
+  SIGN_ID="Clipshelf Local Dev"
+elif security find-identity -p codesigning | grep -q '"Tilebar Local Dev"'; then
+  SIGN_ID="Tilebar Local Dev"
 fi
 
 echo "Installing to $APP_DEST (signing with: $SIGN_ID)..."
